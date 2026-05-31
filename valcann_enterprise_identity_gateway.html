@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Valcann Enterprise Identity Gateway</title>
+    
+    <!-- Tailwind CSS with Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <!-- React and Router Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-bright": "#1f2b49",
+                        "inverse-primary": "#005bc4",
+                        "primary": "#85adff",
+                        "on-secondary": "#475266",
+                        "surface-container-highest": "#192540",
+                        "surface-variant": "#192540",
+                        "surface-container-low": "#091328",
+                        "surface": "#060e20",
+                        "on-tertiary": "#006443",
+                        "error": "#ff716c",
+                        "primary-container": "#6e9fff",
+                        "tertiary-fixed": "#69f6b8",
+                        "tertiary-dim": "#58e7ab",
+                        "surface-container": "#0f1930",
+                        "surface-container-lowest": "#000000",
+                        "on-primary-fixed-variant": "#002a62",
+                        "on-primary": "#002c66",
+                        "primary-fixed": "#6e9fff",
+                        "on-tertiary-fixed": "#00452d",
+                        "secondary-container": "#3c475a",
+                        "secondary-fixed": "#d8e3fb",
+                        "tertiary-fixed-dim": "#58e7ab",
+                        "on-error-container": "#ffa8a3",
+                        "background": "#060e20",
+                        "on-primary-container": "#002150",
+                        "error-container": "#9f0519",
+                        "on-background": "#dee5ff",
+                        "surface-container-high": "#141f38",
+                        "on-secondary-fixed-variant": "#515c70",
+                        "inverse-on-surface": "#4d556b",
+                        "on-surface": "#dee5ff",
+                        "primary-fixed-dim": "#5391ff",
+                        "tertiary": "#9bffce",
+                        "on-secondary-container": "#c5d1e8",
+                        "outline-variant": "#40485d",
+                        "on-tertiary-fixed-variant": "#006544",
+                        "on-secondary-fixed": "#354053",
+                        "error-dim": "#d7383b",
+                        "on-error": "#490006",
+                        "on-primary-fixed": "#000000",
+                        "secondary": "#d8e3fb",
+                        "secondary-fixed-dim": "#cad5ed",
+                        "on-tertiary-container": "#005a3c",
+                        "primary-dim": "#699cff",
+                        "outline": "#6d758c",
+                        "surface-tint": "#85adff",
+                        "secondary-dim": "#cad5ed",
+                        "on-surface-variant": "#a3aac4",
+                        "tertiary-container": "#69f6b8",
+                        "inverse-surface": "#faf8ff",
+                        "surface-dim": "#060e20"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(15, 25, 48, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .glass-card {
+            background: rgba(25, 37, 64, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(64, 72, 93, 0.15);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at top right, rgba(133, 173, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(10, 20, 45, 1), transparent 50%);
+        }
+        .ambient-glow {
+            box-shadow: 0 0 50px -12px rgba(133, 173, 255, 0.06);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #060e20; }
+        ::-webkit-scrollbar-thumb { background: #192540; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen selection:bg-primary selection:text-on-primary-container">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Common Components ---
+
+        const SideNavBar = ({ active }) => {
+            const navItems = [
+                { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', path: '/dashboard' },
+                { id: 'projects', label: 'Projects', icon: 'folder_open', path: '/projects' },
+                { id: 'teams', label: 'Teams', icon: 'groups', path: '/teams' },
+                { id: 'analytics', label: 'Analytics', icon: 'analytics', path: '/analytics' },
+                { id: 'admin', label: 'Admin', icon: 'admin_panel_settings', path: '/admin' }
+            ];
+
+            return (
+                <aside class="h-screen w-64 fixed left-0 top-0 bg-[#091328] flex flex-col py-8 px-4 gap-y-6 z-50">
+                    <div class="flex items-center gap-3 px-2 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-primary-dim flex items-center justify-center text-on-primary">
+                            <span class="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>shield_person</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-black tracking-tighter text-[#85adff]">Valcann</h1>
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Enterprise Jira</p>
+                        </div>
+                    </div>
+                    <nav class="flex flex-col gap-y-1">
+                        {navItems.map(item => (
+                            <Link 
+                                key={item.id}
+                                to={item.path}
+                                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 ${
+                                    active === item.id 
+                                    ? "text-[#85adff] font-bold border-r-2 border-[#85adff] bg-gradient-to-r from-[#85adff]/10 to-transparent" 
+                                    : "text-[#a3aac4] hover:text-[#dee5ff] hover:bg-[#0f1930]"
+                                }`}
+                            >
+                                <span class="material-symbols-outlined" style={{fontVariationSettings: active === item.id ? "'FILL' 1" : "'FILL' 0"}}>{item.icon}</span>
+                                <span class="text-sm font-medium">{item.label}</span>
+                            </Link>
+                        ))}
+                    </nav>
+                    <div class="mt-auto px-2">
+                        <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant/10">
+                            <div class="flex items-center gap-3 mb-3">
+                                <img alt="Admin Avatar" class="w-10 h-10 rounded-full bg-surface-container-highest object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYVvNUvdrNbimc-SMdkZYXinOwpnXoPTSK59PJrcrwweIeD1xoambeqqfwME-lKnB2zDtwZe7PRPNUHzglFaeVDWyJAnZHyYCd79GCgDlHXDPkCrkD4QGxSfpg7NyTOzk4JT7tWPTYdr8D9HWD3vjT0Iijp9syvkY3AVuvmwGQyRhikIWj6EUEBOQp6lTpr4f9w3r_8u66lgdQlxTFNBNRfaLgPseHvCIit0IxBmI-oMd7QA5BEFV2nEgVYAdkxJCllmBoalQSCd0"/>
+                                <div>
+                                    <p class="text-xs font-bold text-on-surface">Systems Admin</p>
+                                    <p class="text-[10px] text-on-surface-variant">root@valcann.io</p>
+                                </div>
+                            </div>
+                            <Link to="/" class="block w-full py-2 text-center text-xs font-semibold rounded-lg bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors">
+                                Sign Out
+                            </Link>
+                        </div>
+                    </div>
+                </aside>
+            );
+        };
+
+        const TopNavBar = ({ title, subtitle }) => {
+            return (
+                <header class="flex items-center justify-between px-8 h-20 sticky top-0 z-40 backdrop-blur-xl bg-background/80">
+                    <div>
+                        <h2 class="text-2xl font-black tracking-tighter text-[#dee5ff]">{title}</h2>
+                        {subtitle && <p class="text-sm text-on-surface-variant">{subtitle}</p>}
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="relative group hidden lg:block">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+                            <input class="bg-surface-container-highest border-none rounded-full pl-10 pr-4 py-2 text-sm w-64 focus:ring-1 focus:ring-primary/40 transition-all placeholder:text-on-surface-variant/50" placeholder="Search systems..." type="text"/>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors relative">
+                                <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+                                <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+                            </button>
+                            <div class="h-8 w-[1px] bg-outline-variant/20 mx-2"></div>
+                            <img alt="User" class="w-9 h-9 rounded-full border border-primary/20 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOZEpJO2hG72P84Azb_c-TAiXQ5D4oo1JkLX-_WRMnt7pvKwq0fXpVlx9oLGE4KT-oZzeyU1ONHgHZEIL2q1qKz_ST6Srj-ND6yI_GujoSqsRRv2s9BPGC211-h-B_dHk-OkDnuLz9EhJO77pIDvEh5aK30sYCCQNtaS0iJ5G34PbhhQfwLUfeGcLaH-ngtn1cB4ACY0QRTc5Y45FonxbkaulMgakAHUo80enns1193CY4ISC-qpfALCfYM8kPzvSVY1tQdXdna40"/>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        // --- Screens ---
+
+        const LoginPage = () => {
+            const navigate = useNavigate();
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                navigate('/dashboard');
+            };
+
+            return (
+                <div class="min-h-screen flex flex-col relative overflow-hidden">
+                    <div class="fixed inset-0 z-[-1] hero-gradient">
+                        <div class="absolute top-0 left-0 w-full h-full opacity-20" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBTmqi_wBSAyey_KgO5EejfBTnVrlDe0Wl5DSEOt6t3_JXumUcXqyPorGa_eknIPw3TNI4ai1V_ImHdnIGaK8dgY6Utu0te-tv-V3M3cgR8objSRjpkiuxx9Sp9Gu7zfIaE2CSy-CVRjSOmQmWRity0lM0s7qrWqRMXElESxJUXfj8ybxwUjplh-5HqbFbDU4xY09PqtWowdZxI-4SEWar4unMinFnieWxzgCw6KJzQHdwPcMllRv51MQigVWppdPUxhMP5v073BvM')", backgroundSize: 'cover', backgroundPosition: 'center'}}></div>
+                        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-background/80 to-background"></div>
+                    </div>
+                    <main class="flex-grow flex items-center justify-center px-6 py-12">
+                        <div class="w-full max-w-[480px]">
+                            <div class="glass-panel border border-outline-variant/15 rounded-xl p-8 md:p-12 shadow-[0_0_80px_rgba(0,0,0,0.4)]">
+                                <div class="flex flex-col items-center mb-10">
+                                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-primary-dim rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-primary/20">
+                                        <span class="material-symbols-outlined text-on-primary text-4xl" style={{fontVariationSettings: "'FILL' 1"}}>shield_person</span>
+                                    </div>
+                                    <h1 class="text-3xl font-black tracking-tighter text-on-surface">Valcann</h1>
+                                    <p class="text-on-surface-variant text-sm mt-2 font-medium tracking-wide">ENTERPRISE IDENTITY GATEWAY</p>
+                                </div>
+                                <form class="space-y-6" onSubmit={handleSubmit}>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-on-surface-variant mb-2 px-1">Email or Username</label>
+                                        <div class="relative">
+                                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl">person</span>
+                                            <input class="w-full pl-12 pr-4 py-4 bg-surface-container-highest/50 border-none rounded-xl text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary/40 transition-all duration-300 outline-none" placeholder="name@enterprise.com" type="text" defaultValue="admin@valcann.io"/>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-on-surface-variant mb-2 px-1">Password</label>
+                                        <div class="relative">
+                                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl">lock</span>
+                                            <input class="w-full pl-12 pr-12 py-4 bg-surface-container-highest/50 border-none rounded-xl text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary/40 transition-all duration-300 outline-none" placeholder="••••••••" type="password" defaultValue="password123"/>
+                                            <button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors" type="button">
+                                                <span class="material-symbols-outlined text-xl">visibility</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button class="w-full py-4 bg-gradient-to-r from-primary to-primary-dim text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all duration-200" type="submit">
+                                        Sign In
+                                    </button>
+                                </form>
+                                <div class="relative my-8">
+                                    <div class="absolute inset-0 flex items-center">
+                                        <div class="w-full border-t border-outline-variant/20"></div>
+                                    </div>
+                                    <div class="relative flex justify-center text-xs uppercase tracking-widest">
+                                        <span class="bg-[#111c34] px-4 text-on-surface-variant font-bold">SSO Gateway</span>
+                                    </div>
+                                </div>
+                                <button onClick={() => navigate('/dashboard')} class="w-full flex items-center justify-center space-x-3 py-4 bg-surface-container-highest border border-outline-variant/20 text-on-surface font-semibold rounded-xl hover:bg-surface-bright active:scale-[0.98] transition-all duration-200">
+                                    <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24">
+                                        <path d="M1.5 13.2h10.2v10.2H1.5V13.2zM12.3 13.2h10.2v10.2H12.3V13.2zM1.5 1.5h10.2v10.2H1.5V1.5zM12.3 1.5h10.2v10.2H12.3V1.5z"></path>
+                                    </svg>
+                                    <span>Sign In with JIRA</span>
+                                </button>
+                            </div>
+                        </div>
+                    </main>
+                    <footer class="bg-[#060e20] w-full py-8">
+                        <div class="flex flex-col md:flex-row justify-between items-center px-10 max-w-7xl mx-auto gap-4">
+                            <div class="text-sm text-[#a3aac4]">© 2024 Valcann Enterprise.</div>
+                            <div class="flex flex-wrap justify-center gap-6">
+                                <a class="text-sm text-[#a3aac4] hover:text-[#dee5ff] underline decoration-blue-500/30" href="#">Privacy</a>
+                                <a class="text-sm text-[#a3aac4] hover:text-[#dee5ff] underline decoration-blue-500/30" href="#">Security</a>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const DashboardPage = () => {
+            return (
+                <div class="flex min-h-screen">
+                    <SideNavBar active="dashboard" />
+                    <main class="flex-1 ml-64 bg-background relative overflow-hidden">
+                        <div class="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full pointer-events-none"></div>
+                        <TopNavBar title="Dashboard Overview" subtitle="Real-time enterprise metrics & project health." />
+                        <div class="px-8 pb-12 grid grid-cols-12 gap-6 max-w-7xl mx-auto">
+                            <section class="col-span-12 lg:col-span-8 glass-card rounded-xl p-6 ambient-glow">
+                                <div class="flex items-center justify-between mb-8">
+                                    <div>
+                                        <h3 class="text-lg font-bold tracking-tight text-on-surface flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-primary">rocket_launch</span>
+                                            Projects Overview
+                                        </h3>
+                                        <p class="text-xs text-on-surface-variant">Current throughput across 4 departments</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-3xl font-black text-primary">24</span>
+                                        <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">Active Tracks</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div class="space-y-6">
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between text-xs font-medium"><span>Core Infrastructure 2.0</span><span class="text-primary">82%</span></div>
+                                            <div class="h-2 bg-surface-container rounded-full overflow-hidden"><div class="h-full bg-primary w-[82%] rounded-full shadow-[0_0_8px_rgba(133,173,255,0.4)]"></div></div>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between text-xs font-medium"><span>Mobile App Redesign</span><span class="text-tertiary">45%</span></div>
+                                            <div class="h-2 bg-surface-container rounded-full overflow-hidden"><div class="h-full bg-tertiary w-[45%] rounded-full shadow-[0_0_8px_rgba(155,255,206,0.4)]"></div></div>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-6">
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between text-xs font-medium"><span>Security Audit v4</span><span class="text-error">91%</span></div>
+                                            <div class="h-2 bg-surface-container rounded-full overflow-hidden"><div class="h-full bg-error w-[91%] rounded-full shadow-[0_0_8px_rgba(255,113,108,0.4)]"></div></div>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between text-xs font-medium"><span>Payment Gateway Migration</span><span class="text-on-surface-variant">12%</span></div>
+                                            <div class="h-2 bg-surface-container rounded-full overflow-hidden"><div class="h-full bg-on-secondary w-[12%] rounded-full"></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="col-span-12 lg:col-span-4 glass-card rounded-xl p-6 ambient-glow flex flex-col">
+                                <h3 class="text-lg font-bold tracking-tight text-on-surface mb-6 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-tertiary">hub</span>
+                                    Team Productivity
+                                </h3>
+                                <div class="flex-1 space-y-4">
+                                    <div class="flex items-center justify-between bg-surface-container/30 p-3 rounded-lg border border-outline-variant/5">
+                                        <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_6px_#9bffce]"></div><span class="text-sm font-medium">Online Now</span></div>
+                                        <span class="text-lg font-bold">12</span>
+                                    </div>
+                                    <div class="flex items-center justify-between bg-surface-container/30 p-3 rounded-lg border border-outline-variant/5">
+                                        <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_6px_#85adff]"></div><span class="text-sm font-medium">At Capacity</span></div>
+                                        <span class="text-lg font-bold">4</span>
+                                    </div>
+                                </div>
+                                <div class="mt-6 flex -space-x-2">
+                                    <img class="w-8 h-8 rounded-full border-2 border-[#0f1930] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBegPxxlTHXkCAH6ubFh2xYjcQ40P6F6DSMOX6uxXI0V5827ieET-swJQDXGBD68oJ0qTGYvVD6advh4-NeklKdYs58B69wyod7hplQVBqFGPWCZ6ri6BmNmXgz5JY0L9DN6GAIL5no5oG7X7uQD7PP_D3lb39XfRrWwP0wZQ5i3e_X1FbTnK5fVsvPQSYOMT20dwMXwh8yrc9qWkFuNvyuzwccQOzLrL_5GwATlmWw_gxqhVV2v2JtpTc8RN_Pvd8Q5syuEveN2U"/>
+                                    <img class="w-8 h-8 rounded-full border-2 border-[#0f1930] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkwyhm7VxG1Qb5MdZiERIq-iqJZHAVH2NXZaaKMKnz65RbyWZmsmGsOQTqXR76mraMpTMFRbErFdz1xj-_KJsOt-rQNUmGzv-ad_6G0Gtka2MTm1sXvfiavhstz4lr4_To9PUBZEc0m3PsZpNfvZyaLs3Td1W9e-Fqmg5-tttEcLj0ERbSoHeRpZe9NWHRJjhC2Ox3eUdMMowoEJ46eKUm9PBRyBG4I27BYjZMVGnzWrwuLkXoVcgej11I__9QgshcB7oLqxeMIPE"/>
+                                    <div class="w-8 h-8 rounded-full border-2 border-[#0f1930] bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-primary">+8</div>
+                                </div>
+                            </section>
+                            <section class="col-span-12 h-24 rounded-2xl bg-gradient-to-r from-surface-container to-surface-container-low border border-outline-variant/10 p-6 flex items-center justify-between relative overflow-hidden group cursor-pointer">
+                                <div class="flex items-center gap-6 relative z-10">
+                                    <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-primary" style={{fontVariationSettings: "'FILL' 1"}}>lightbulb</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-on-surface">Efficiency Recommendation</h4>
+                                        <p class="text-xs text-on-surface-variant">Team 'Nexus' is under-utilized. Consider reassigning them.</p>
+                                    </div>
+                                </div>
+                                <button class="px-6 py-2 rounded-lg border border-primary/40 text-primary text-xs font-bold hover:bg-primary hover:text-on-primary transition-all relative z-10">
+                                    Optimize Resource
+                                </button>
+                            </section>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const ProjectsPage = () => {
+            const projects = [
+                { id: 1, title: 'Cloud Migration 2.0', subtitle: 'Infraestrutura AWS & Azure Hybrid', icon: 'cloud_sync', status: 'Ativo', color: 'primary', progress: 78 },
+                { id: 2, title: 'Cyber Security Audit', subtitle: 'Relatório de vulnerabilidades Q3', icon: 'shield_lock', status: 'Impedido', color: 'error', progress: 12 },
+                { id: 3, title: 'Mobile Experience', subtitle: 'Redesign App Colaborador', icon: 'devices', status: 'Para Iniciar', color: 'on-surface-variant', progress: 45 },
+                { id: 4, title: 'Enterprise CRM', subtitle: 'Integração Salesforce Global', icon: 'hub', status: 'Ativo', color: 'primary', progress: 34 }
+            ];
+
+            return (
+                <div class="flex min-h-screen">
+                    <SideNavBar active="projects" />
+                    <main class="flex-1 ml-64 bg-background">
+                        <TopNavBar title="Projects" subtitle="Manage and track enterprise software delivery." />
+                        <div class="px-8 pb-12">
+                            <section class="mt-8 mb-10">
+                                <div class="flex items-center space-x-4">
+                                    <button class="px-6 py-2.5 bg-primary rounded-full text-on-primary font-bold text-sm shadow-lg shadow-primary/20">Ativos</button>
+                                    <button class="px-6 py-2.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface rounded-full font-medium text-sm">Impedidos</button>
+                                    <div class="flex-1"></div>
+                                    <button class="flex items-center space-x-2 text-on-surface-variant hover:text-primary">
+                                        <span class="material-symbols-outlined">sort</span>
+                                        <span class="text-sm font-semibold">Sort by: Name</span>
+                                    </button>
+                                </div>
+                            </section>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {projects.map(project => (
+                                    <div key={project.id} class="bg-surface-container p-6 rounded-xl ambient-glow group hover:bg-surface-container-highest transition-all duration-300">
+                                        <div class="flex justify-between items-start mb-6">
+                                            <div className={`w-12 h-12 bg-[#192540] rounded-lg flex items-center justify-center group-hover:bg-${project.color}/10 transition-colors`}>
+                                                <span className={`material-symbols-outlined text-${project.color} text-3xl`}>{project.icon}</span>
+                                            </div>
+                                            <span className={`px-3 py-1 ${project.status === 'Ativo' ? 'bg-tertiary-container text-on-tertiary-container' : project.status === 'Impedido' ? 'bg-error-container text-on-error-container' : 'bg-surface-variant text-on-surface-variant'} text-[10px] font-bold rounded-full uppercase tracking-wider`}>
+                                                {project.status}
+                                            </span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-on-surface mb-1">{project.title}</h3>
+                                        <p class="text-on-surface-variant text-sm mb-6">{project.subtitle}</p>
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between items-center text-xs">
+                                                <span class="text-on-surface-variant">Progress</span>
+                                                <span className={`font-bold ${project.status === 'Impedido' ? 'text-error' : 'text-tertiary'}`}>{project.progress}%</span>
+                                            </div>
+                                            <div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+                                                <div className={`h-full rounded-full ${project.status === 'Impedido' ? 'bg-error' : 'bg-tertiary'}`} style={{width: `${project.progress}%`}}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const TeamsPage = () => {
+            const members = [
+                { name: 'Sarah Connor', role: 'Lead DevOps Engineer', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCJcJCtVetU48-nkrLJEoFCt7e8s9Q-gKLyZKzXXT-Fop69rvvtrn24kgEQBrDUxdB7Vqj2LkgXlgry5TscL0mLB-hpqGkFfQvvADNinKxF2ryODT5KVmrf_7SyTa3YtayLqJvO-I-LPDZhOt3BRFHQyfPa_MDwVaamXNBcxANKFBPTy-tyFTuikwBfLdPPMpNi2tql0Kq_cI6uUMG2vpAXYOCFkpzDOtPsMrk6ips9-h-XF_ATF_mL33O2Bfta1LWW24bqy7XBxxI', status: 'online', tasks: [{id: 'INFRA-204', label: 'Optimize Kubernetes cluster', badge: 'Em Andamento', bColor: 'primary-container'}] },
+                { name: 'Marcus Wright', role: 'Backend Specialist', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDB4oOwqQWoDRAq-8wkqMPqcxKG83DEXVdzssDuH1Vx6DZEZSXgnSOzGfBqMQaRaUzdCfW8xfEAguNdFe6SobNGtj3GB7FTcF4vOUpd5Ca9f_vvGNiKfwpD5wF7lRlv6VU_1TwR1-UWBtzFM72sYckTQxt_i-ERM1I9pHndEfcKBf0R2W7osF9unidgZosqYB7s3R0PoKCPMIkWetjbS2LN5Pfl-GdZnUfqf4akC3XeorJeMiNYC10sozQY6iUPPq9y11VFmd0vjWI', status: 'blocked', tasks: [{id: 'API-402', label: 'Refactor auth middleware', badge: 'Bloqueado', bColor: 'error-container'}] }
+            ];
+
+            return (
+                <div class="flex min-h-screen">
+                    <SideNavBar active="teams" />
+                    <main class="flex-1 ml-64 p-12 bg-background relative overflow-hidden">
+                         <div class="absolute -top-[20%] -right-[10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+                        <header class="relative z-10 mb-12 flex items-end justify-between">
+                            <div class="space-y-2">
+                                <nav class="flex items-center space-x-2 text-on-surface-variant text-sm mb-4">
+                                    <span>Projects</span>
+                                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                                    <span class="text-primary font-bold">Team Board</span>
+                                </nav>
+                                <h2 class="text-5xl font-black font-headline tracking-tighter text-on-surface">Tasks por Colaborador</h2>
+                            </div>
+                            <button class="bg-gradient-to-r from-primary to-primary-dim text-on-primary px-6 py-3 rounded-lg font-bold text-sm shadow-xl shadow-primary/20">
+                                Filtrar Vista
+                            </button>
+                        </header>
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 relative z-10">
+                            {members.map((member, i) => (
+                                <div key={i} class="bg-surface-container-low rounded-xl p-6 border border-outline-variant/5 shadow-2xl group hover:bg-surface-container transition-all duration-300">
+                                    <div class="flex items-start justify-between mb-6">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="relative">
+                                                <img alt={member.name} class="w-14 h-14 rounded-xl object-cover" src={member.avatar}/>
+                                                <span className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-surface-container-low ${member.status === 'online' ? 'bg-tertiary' : 'bg-error'}`}></span>
+                                            </div>
+                                            <div>
+                                                <h3 class="text-lg font-bold text-on-surface">{member.name}</h3>
+                                                <p class="text-xs text-on-surface-variant font-medium">{member.role}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        {member.tasks.map((task, j) => (
+                                            <div key={j} class={`bg-surface-container-highest/40 p-4 rounded-lg flex flex-col space-y-2 ${task.badge === 'Bloqueado' ? 'border-l-2 border-error' : ''}`}>
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-xs font-bold text-primary-fixed uppercase tracking-widest">{task.id}</span>
+                                                    <span className={`px-2 py-0.5 rounded-full bg-${task.bColor} text-[10px] font-black text-on-${task.bColor.split('-')[0]}-container uppercase`}>
+                                                        {task.badge}
+                                                    </span>
+                                                </div>
+                                                <p class="text-sm font-medium text-on-surface">{task.label}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                            <div class="border-2 border-dashed border-outline-variant/20 rounded-xl p-6 flex flex-col items-center justify-center space-y-4 hover:border-primary/40 hover:bg-surface-container/30 transition-all cursor-pointer group">
+                                <div class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center group-hover:bg-primary-container">
+                                    <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-primary-container">person_add</span>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-sm font-bold text-on-surface">Invite Member</p>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const AnalyticsPage = () => {
+            return (
+                <div class="flex min-h-screen">
+                    <SideNavBar active="analytics" />
+                    <main class="flex-1 ml-64 p-8 bg-background">
+                        <header class="mb-10 flex justify-between items-end">
+                            <div>
+                                <nav class="flex text-xs text-on-surface-variant mb-2 space-x-2">
+                                    <span>Projetos</span>
+                                    <span>/</span>
+                                    <span class="text-primary">Analytics Dashboard</span>
+                                </nav>
+                                <h2 class="text-4xl font-black tracking-tighter text-on-surface">Visão Geral de Progresso</h2>
+                            </div>
+                            <button class="bg-gradient-to-r from-primary to-primary-dim text-on-primary px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-primary/20">
+                                Exportar Relatório
+                            </button>
+                        </header>
+                        <div class="grid grid-cols-12 gap-6">
+                            <div class="col-span-12 lg:col-span-4 bg-surface-container rounded-xl p-6">
+                                <h3 class="text-xl font-bold mb-6">Sprint Q4-W12</h3>
+                                <div class="space-y-6">
+                                    <div class="flex justify-between text-xs mb-2"><span>Progresso Global</span><span class="text-primary font-bold">78%</span></div>
+                                    <div class="h-3 w-full bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full w-[78%]"></div></div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="bg-surface-container-low p-4 rounded-xl"><p class="text-[10px] text-on-surface-variant uppercase mb-1">Dias Restantes</p><p class="text-xl font-bold">04</p></div>
+                                        <div class="bg-surface-container-low p-4 rounded-xl"><p class="text-[10px] text-on-surface-variant uppercase mb-1">Total Stories</p><p class="text-xl font-bold">24</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-12 lg:col-span-8 bg-surface-container rounded-xl p-6 flex flex-col">
+                                <h3 class="text-lg font-bold text-on-surface mb-8">Épicos concluídos</h3>
+                                <div class="flex-1 min-h-[150px] relative mt-4">
+                                    <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 800 150">
+                                        <path d="M0,130 Q100,120 200,80 T400,90 T600,40 T800,10" fill="none" stroke="#85adff" strokeWidth="4" />
+                                        <path d="M0,130 Q100,120 200,80 T400,90 T600,40 T800,10 V150 H0 Z" fill="rgba(133, 173, 255, 0.1)" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="col-span-12 lg:col-span-12 bg-surface-container-low p-6 rounded-xl border border-outline-variant/5">
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                                    <div class="p-4 bg-surface-container rounded-lg">
+                                        <p class="text-xs text-on-surface-variant uppercase mb-2">Quality Score</p>
+                                        <div class="flex items-baseline space-x-2"><span class="text-3xl font-black text-on-surface">94%</span><span class="text-xs text-tertiary">↑ 2%</span></div>
+                                    </div>
+                                    <div class="p-4 bg-surface-container rounded-lg">
+                                        <p class="text-xs text-on-surface-variant uppercase mb-2">Throughput</p>
+                                        <div class="flex items-baseline space-x-2"><span class="text-3xl font-black text-on-surface">4.2</span><span class="text-xs text-tertiary">↑ 12%</span></div>
+                                    </div>
+                                    <div class="p-4 bg-surface-container rounded-lg">
+                                        <p class="text-xs text-on-surface-variant uppercase mb-2">Lead Time</p>
+                                        <div class="flex items-baseline space-x-2"><span class="text-3xl font-black text-on-surface">12d</span><span class="text-xs text-error">↑ 1.2d</span></div>
+                                    </div>
+                                    <div class="p-4 bg-surface-container rounded-lg">
+                                        <p class="text-xs text-on-surface-variant uppercase mb-2">Cycle Time</p>
+                                        <div class="flex items-baseline space-x-2"><span class="text-3xl font-black text-on-surface">5d</span><span class="text-xs text-tertiary">↓ 0.8d</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const AdminPage = () => {
+            return (
+                <div class="flex min-h-screen">
+                    <SideNavBar active="admin" />
+                    <main class="flex-1 ml-64 p-10 bg-background">
+                        <header class="mb-12">
+                            <h2 class="text-4xl font-black tracking-tight text-on-surface mb-2">Admin Management</h2>
+                            <p class="text-on-surface-variant max-w-2xl">Control infrastructure access and manage administrative personnel.</p>
+                        </header>
+                        <div class="grid grid-cols-12 gap-6">
+                            <section class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+                                <div class="bg-surface-container p-8 rounded-xl border border-outline-variant/5">
+                                    <div class="flex items-center gap-3 mb-6">
+                                        <span class="material-symbols-outlined text-primary">person_add</span>
+                                        <h3 class="text-xl font-bold text-on-surface">Register New User</h3>
+                                    </div>
+                                    <form class="space-y-5">
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-bold uppercase text-on-surface-variant">Full Name</label>
+                                            <input class="w-full bg-surface-container-highest border-none rounded-lg p-3 text-on-surface" placeholder="e.g. Alexander Vance" type="text"/>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-bold uppercase text-on-surface-variant">Email Address</label>
+                                            <input class="w-full bg-surface-container-highest border-none rounded-lg p-3 text-on-surface" placeholder="alexander@valcann.io" type="email"/>
+                                        </div>
+                                        <button class="w-full py-4 rounded-lg bg-gradient-to-r from-primary to-primary-dim text-on-primary font-bold text-sm shadow-lg shadow-primary/10">
+                                            Provision Access
+                                        </button>
+                                    </form>
+                                </div>
+                            </section>
+                            <section class="col-span-12 lg:col-span-8">
+                                <div class="bg-surface-container rounded-xl border border-outline-variant/5 overflow-hidden">
+                                    <div class="p-6 border-b border-outline-variant/5 flex items-center justify-between">
+                                        <h3 class="text-xl font-bold text-on-surface">Access Directory</h3>
+                                        <div class="bg-surface-container-highest px-3 py-2 rounded-lg flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-sm text-on-surface-variant">search</span>
+                                            <input class="bg-transparent border-none text-xs text-on-surface p-0 w-32" placeholder="Search..." type="text"/>
+                                        </div>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr class="text-[10px] uppercase tracking-widest text-on-surface-variant border-b border-outline-variant/5">
+                                                    <th class="px-6 py-4 font-bold">Identity</th>
+                                                    <th class="px-6 py-4 font-bold">Access Role</th>
+                                                    <th class="px-6 py-4 font-bold">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-outline-variant/5">
+                                                <tr class="hover:bg-surface-bright/20 transition-colors">
+                                                    <td class="px-6 py-5">
+                                                        <div class="flex items-center gap-3">
+                                                            <div class="w-10 h-10 rounded-lg bg-surface-container-highest"></div>
+                                                            <div><p class="text-sm font-bold text-on-surface">Elena Rodriguez</p><p class="text-xs text-on-surface-variant">e.rodriguez@valcann.io</p></div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-5 text-sm text-on-surface-variant">Systems Architect</td>
+                                                    <td class="px-6 py-5"><span class="px-3 py-1 bg-tertiary-container text-on-tertiary-container text-[10px] font-bold rounded-full">ACTIVE</span></td>
+                                                </tr>
+                                                <tr class="hover:bg-surface-bright/20 transition-colors">
+                                                    <td class="px-6 py-5">
+                                                        <div class="flex items-center gap-3">
+                                                            <div class="w-10 h-10 rounded-lg bg-surface-container-highest"></div>
+                                                            <div><p class="text-sm font-bold text-on-surface">Marcus Thorne</p><p class="text-xs text-on-surface-variant">m.thorne@valcann.io</p></div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-5 text-sm text-on-surface-variant">Security Lead</td>
+                                                    <td class="px-6 py-5"><span class="px-3 py-1 bg-tertiary-container text-on-tertiary-container text-[10px] font-bold rounded-full">ACTIVE</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        // --- Main App ---
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<LoginPage />} />
+                        <Route path="/dashboard" element={<DashboardPage />} />
+                        <Route path="/projects" element={<ProjectsPage />} />
+                        <Route path="/teams" element={<TeamsPage />} />
+                        <Route path="/analytics" element={<AnalyticsPage />} />
+                        <Route path="/admin" element={<AdminPage />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const rootElement = document.getElementById('root');
+        const root = createRoot(rootElement);
+        root.render(<App />);
+    </script>
+</body>
+</html>
