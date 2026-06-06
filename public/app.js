@@ -4,12 +4,56 @@ let activeFilter = "todos";
 let activeOpsTab = "recent";
 let activeCmFilter = "todos";
 let activeProjectFilter = "todos";
+let currentUser = loadSession();
 
 const temperatureLabels = {
   "no-prazo": "No prazo",
   "em-risco": "Em risco",
   bloqueado: "Bloqueado"
 };
+
+const roleLabels = {
+  admin: "Admin",
+  gestao: "Gestão",
+  cm: "CM",
+  comercial: "Comercial",
+  cliente: "Cliente"
+};
+
+const demoUsers = [
+  {
+    name: "Admin Jaura",
+    email: "admin@jaura.com",
+    password: "admin",
+    role: "admin"
+  },
+  {
+    name: "Gestão Valcann",
+    email: "gestao@valcann.com.br",
+    password: "gestao",
+    role: "gestao"
+  },
+  {
+    name: "CM Valcann",
+    email: "cm@valcann.com.br",
+    password: "cm",
+    role: "cm"
+  },
+  {
+    name: "Comercial Valcann",
+    email: "comercial@valcann.com.br",
+    password: "comercial",
+    role: "comercial"
+  },
+  {
+    name: "Cliente Aurora",
+    email: "cliente@aurora.com",
+    password: "cliente",
+    role: "cliente",
+    client: "Cliente Aurora",
+    projectKeys: ["JA01"]
+  }
+];
 
 const routeMeta = {
   dashboard: {
@@ -32,11 +76,34 @@ const routeMeta = {
     title: "Analytics",
     summary: "Métricas consolidadas de progresso, distribuição de saúde e volume de issues por projeto."
   },
-  admin: {
-    eyebrow: "Acesso",
-    title: "Admin",
-    summary: "Base inicial para provisionar usuários, roles e status de acesso do Jaura."
+  client: {
+    eyebrow: "Portal do Cliente",
+    title: "Andamento do Projeto",
+    summary: "Visão controlada para o cliente acompanhar progresso, próximos prazos e impedimentos do próprio projeto."
+  },
+  settings: {
+    eyebrow: "Configurações",
+    title: "Administração",
+    summary: "Gestão de acesso, roles e status da conexão com Jira, visível apenas para administradores."
   }
+};
+
+const routeAccess = {
+  dashboard: ["admin", "gestao", "cm", "comercial"],
+  projects: ["admin", "gestao", "cm", "comercial"],
+  teams: ["admin", "gestao", "cm"],
+  analytics: ["admin", "gestao", "cm", "comercial"],
+  client: ["admin", "gestao", "cm", "comercial", "cliente"],
+  settings: ["admin"]
+};
+
+const routeLabels = {
+  dashboard: "Visão Geral",
+  projects: "Projetos",
+  teams: "CMs",
+  analytics: "Analytics",
+  client: "Portal do Cliente",
+  settings: "Configurações"
 };
 
 let activeRoute = getRoute();
@@ -45,8 +112,25 @@ const elements = {
   appRoot: document.querySelector("#appRoot"),
   connectionStatus: document.querySelector("#connectionStatus"),
   connectionMessage: document.querySelector("#connectionMessage"),
-  navLinks: [...document.querySelectorAll("[data-route]")]
+  navList: document.querySelector(".nav-list")
 };
+
+function loadSession() {
+  try {
+    return JSON.parse(localStorage.getItem("jaura:user") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(user) {
+  currentUser = user;
+  if (user) {
+    localStorage.setItem("jaura:user", JSON.stringify(user));
+  } else {
+    localStorage.removeItem("jaura:user");
+  }
+}
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -60,6 +144,22 @@ function escapeHtml(value) {
 function getRoute() {
   const route = window.location.hash.replace("#", "") || "dashboard";
   return routeMeta[route] ? route : "dashboard";
+}
+
+function getDefaultRouteForUser(user = currentUser) {
+  return user?.role === "cliente" ? "client" : "dashboard";
+}
+
+function canAccessRoute(route, user = currentUser) {
+  return Boolean(user && (routeAccess[route] || []).includes(user.role));
+}
+
+function normalizeRoute() {
+  if (!currentUser) return;
+  if (!canAccessRoute(activeRoute)) {
+    activeRoute = getDefaultRouteForUser();
+    window.location.hash = activeRoute;
+  }
 }
 
 function formatDate(value) {
@@ -136,8 +236,16 @@ function getVisibleProjects() {
     : filteredProjects.filter((project) => project.temperature === activeFilter);
 }
 
+function getAccessibleProjects() {
+  if (!currentUser) return [];
+  if (currentUser.role === "cliente") {
+    return projects.filter((project) => (currentUser.projectKeys || []).includes(project.key));
+  }
+  return projects;
+}
+
 function getFilteredProjects() {
-  return projects.filter((project) => {
+  return getAccessibleProjects().filter((project) => {
     const cmMatch = activeCmFilter === "todos" || project.cm === activeCmFilter;
     const projectMatch = activeProjectFilter === "todos" || project.key === activeProjectFilter;
     return cmMatch && projectMatch;
@@ -145,7 +253,7 @@ function getFilteredProjects() {
 }
 
 function getFilteredProjectsByCm() {
-  return projects.filter((project) => activeCmFilter === "todos" || project.cm === activeCmFilter);
+  return getAccessibleProjects().filter((project) => activeCmFilter === "todos" || project.cm === activeCmFilter);
 }
 
 function uniqueOptions(values) {
@@ -184,6 +292,7 @@ function getCmGroups() {
 
 function topbarTemplate() {
   const meta = routeMeta[activeRoute];
+  const showProjectsLink = activeRoute !== "client" && currentUser?.role !== "cliente";
   return `
     <header class="topbar compact-topbar">
       <div>
@@ -192,8 +301,10 @@ function topbarTemplate() {
         <p class="summary">${meta.summary}</p>
       </div>
       <div class="topbar-actions">
+        <span class="session-pill">${escapeHtml(currentUser?.name || "")} · ${escapeHtml(roleLabels[currentUser?.role] || "")}</span>
         <button class="ghost-button" id="refreshButton" type="button">Sincronizar</button>
-        <a class="primary-button button-link" href="#projects">Tabela de projetos</a>
+        ${showProjectsLink ? '<a class="primary-button button-link" href="#projects">Tabela de projetos</a>' : ""}
+        <button class="ghost-button" id="logoutButton" type="button">Sair</button>
       </div>
     </header>
   `;
@@ -264,6 +375,8 @@ function filtersTemplate() {
 }
 
 function globalFiltersTemplate() {
+  if (currentUser?.role === "cliente") return "";
+
   const cms = uniqueOptions(projects.map((project) => project.cm || "Sem responsável"));
   const projectOptions = getFilteredProjectsByCm().sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
@@ -451,6 +564,69 @@ function renderProjects() {
   `;
 }
 
+function renderClientPortal() {
+  const list = currentUser?.role === "cliente"
+    ? getAccessibleProjects()
+    : getVisibleProjects().slice(0, 6);
+  const tasks = list.flatMap((project) =>
+    (project.tasks || []).map((task) => ({ ...task, projectName: project.name, projectKey: project.key }))
+  );
+  const openTasks = tasks.filter((task) => task.statusCategory !== "done");
+  const impediments = tasks.filter((task) => task.isImpediment);
+  const nextDue = openTasks
+    .filter((task) => task.dueDate)
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+    .slice(0, 8);
+
+  return `
+    ${topbarTemplate()}
+    <section class="client-hero">
+      <div>
+        <p class="eyebrow">${currentUser?.role === "cliente" ? escapeHtml(currentUser.client || "Cliente") : "Prévia do cliente"}</p>
+        <h2>${list.length ? `${list.length} projeto(s) em acompanhamento` : "Nenhum projeto vinculado"}</h2>
+        <p>Resumo executivo com progresso, riscos, prazos e atividades relevantes sem expor a operação interna da Valcann.</p>
+      </div>
+      <div class="client-kpis">
+        <article><span>Projetos</span><strong>${list.length}</strong></article>
+        <article><span>Issues abertas</span><strong>${openTasks.length}</strong></article>
+        <article><span>Impedimentos</span><strong>${impediments.length}</strong></article>
+      </div>
+    </section>
+    <section class="workspace dense-workspace client-workspace">
+      <div class="client-project-list">
+        ${list.map((project) => `
+          <article class="client-project-card">
+            <div class="client-project-head">
+              <div>
+                <span class="badge ${project.temperature}">${temperatureLabels[project.temperature]}</span>
+                <h3>${escapeHtml(project.name)}</h3>
+                <p>${escapeHtml(project.key)} · ${project.totalTasks} issues · ${project.blockedTasks} impedimentos</p>
+              </div>
+              <strong>${project.progress}%</strong>
+            </div>
+            <div class="mini-progress"><div style="width: ${project.progress}%"></div></div>
+            <div class="client-task-split">
+              <span>${project.doneTasks} concluídas</span>
+              <span>${Math.max(0, project.totalTasks - project.doneTasks)} abertas</span>
+              <span>Atualizado ${formatDate(project.updatedAt)}</span>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+      <div class="client-detail-grid">
+        <article class="client-panel">
+          <h2>Próximos prazos</h2>
+          <div class="issue-list">${nextDue.length ? nextDue.map(taskItemTemplate).join("") : '<article class="empty-state success">Sem prazos críticos nos próximos dias.</article>'}</div>
+        </article>
+        <article class="client-panel">
+          <h2>Impedimentos</h2>
+          <div class="issue-list">${impediments.length ? impediments.map(taskItemTemplate).join("") : '<article class="empty-state success">Nenhum impedimento ativo para este cliente.</article>'}</div>
+        </article>
+      </div>
+    </section>
+  `;
+}
+
 function renderTeams() {
   const groups = getCmGroups();
   return `
@@ -544,11 +720,14 @@ function renderAnalytics() {
   `;
 }
 
-function renderAdmin() {
+function renderSettings() {
   const users = [
-    { name: "Admin Jaura", email: "admin@valcann.com.br", role: "Admin", status: "ACTIVE" },
-    { name: "Comercial Valcann", email: "comercial@valcann.com.br", role: "Comercial", status: "ACTIVE" },
-    { name: "Gestao Valcann", email: "gestao@valcann.com.br", role: "Gestao", status: "ACTIVE" }
+    ...demoUsers.map((user) => ({
+      name: user.name,
+      email: user.email,
+      role: roleLabels[user.role],
+      status: "ACTIVE"
+    }))
   ];
 
   return `
@@ -566,6 +745,7 @@ function renderAdmin() {
               <option>CM</option>
               <option>Comercial</option>
               <option>Gestao</option>
+              <option>Cliente</option>
             </select>
           </label>
           <button class="primary-button" type="button">Provisionar acesso</button>
@@ -605,13 +785,40 @@ function updateConnection(payload) {
 }
 
 function updateNav() {
-  elements.navLinks.forEach((link) => {
-    link.classList.toggle("active", link.dataset.route === activeRoute);
-  });
+  if (!elements.navList || !currentUser) return;
+  elements.navList.innerHTML = Object.entries(routeLabels)
+    .filter(([route]) => canAccessRoute(route))
+    .map(([route, label]) => `<a class="${route === activeRoute ? "active" : ""}" href="#${route}" data-route="${route}">${label}</a>`)
+    .join("");
 }
 
 function attachEvents() {
   document.querySelector("#refreshButton")?.addEventListener("click", loadProjects);
+  document.querySelector("#logoutButton")?.addEventListener("click", () => {
+    saveSession(null);
+    activeRoute = "dashboard";
+    window.location.hash = "";
+    render();
+  });
+  document.querySelector("#loginForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") || "").trim().toLowerCase();
+    const password = String(form.get("password") || "");
+    const user = demoUsers.find((item) => item.email.toLowerCase() === email && item.password === password);
+    const error = document.querySelector("#loginError");
+
+    if (!user) {
+      if (error) error.textContent = "Email ou senha inválidos para a demo.";
+      return;
+    }
+
+    const { password: _password, ...sessionUser } = user;
+    saveSession(sessionUser);
+    activeRoute = getDefaultRouteForUser(sessionUser);
+    window.location.hash = activeRoute;
+    render();
+  });
   document.querySelectorAll("[data-filter]").forEach((filter) => {
     filter.addEventListener("click", () => {
       activeFilter = filter.dataset.filter || "todos";
@@ -635,7 +842,46 @@ function attachEvents() {
   });
 }
 
+function renderLogin() {
+  document.body.classList.add("auth-mode");
+  elements.appRoot.innerHTML = `
+    <section class="login-view">
+      <article class="login-panel">
+        <div class="login-brand">
+          <span class="brand-mark">J</span>
+          <div>
+            <p class="eyebrow">Jaura</p>
+            <h1>Acesso operacional</h1>
+          </div>
+        </div>
+        <form class="login-form" id="loginForm">
+          <label>Email<input name="email" type="email" value="admin@jaura.com" autocomplete="email" required /></label>
+          <label>Senha<input name="password" type="password" value="admin" autocomplete="current-password" required /></label>
+          <button class="primary-button" type="submit">Entrar</button>
+          <p class="form-error" id="loginError" aria-live="polite"></p>
+        </form>
+        <div class="demo-access-list">
+          <strong>Acessos de demo</strong>
+          <span>admin@jaura.com / admin</span>
+          <span>gestao@valcann.com.br / gestao</span>
+          <span>cm@valcann.com.br / cm</span>
+          <span>comercial@valcann.com.br / comercial</span>
+          <span>cliente@aurora.com / cliente</span>
+        </div>
+      </article>
+    </section>
+  `;
+  attachEvents();
+}
+
 function render() {
+  if (!currentUser) {
+    renderLogin();
+    return;
+  }
+
+  document.body.classList.remove("auth-mode");
+  normalizeRoute();
   updateNav();
 
   if (payloadState.source === "loading") {
@@ -652,7 +898,8 @@ function render() {
     projects: renderProjects,
     teams: renderTeams,
     analytics: renderAnalytics,
-    admin: renderAdmin
+    client: renderClientPortal,
+    settings: renderSettings
   };
 
   elements.appRoot.innerHTML = views[activeRoute]();
@@ -686,6 +933,7 @@ async function loadProjects() {
 
 window.addEventListener("hashchange", () => {
   activeRoute = getRoute();
+  normalizeRoute();
   render();
 });
 

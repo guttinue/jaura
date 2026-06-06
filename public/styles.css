@@ -35,6 +35,10 @@ input {
   font: inherit;
 }
 
+select {
+  font: inherit;
+}
+
 button {
   cursor: pointer;
 }
@@ -47,6 +51,21 @@ a {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   min-height: 100vh;
+}
+
+.auth-mode .shell {
+  display: block;
+}
+
+.auth-mode .sidebar {
+  display: none;
+}
+
+.auth-mode .main {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
 }
 
 .sidebar {
@@ -197,6 +216,18 @@ h2 {
   justify-content: flex-end;
 }
 
+.session-pill {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--muted);
+  background: rgba(15, 25, 48, 0.8);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
 .primary-button,
 .ghost-button,
 .filter {
@@ -220,6 +251,91 @@ h2 {
 .filter {
   color: var(--text);
   background: var(--surface-high);
+}
+
+.login-view {
+  width: min(1040px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.login-panel {
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 30px;
+  border-radius: 18px;
+  background: rgba(15, 25, 48, 0.92);
+  border: 1px solid rgba(133, 173, 255, 0.16);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.26);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.login-brand h1 {
+  font-size: 2rem;
+}
+
+.login-form,
+.admin-form {
+  display: grid;
+  gap: 14px;
+}
+
+.login-form label,
+.admin-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.login-form input,
+.admin-form input,
+.admin-form select,
+.global-filters select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(133, 173, 255, 0.18);
+  border-radius: 12px;
+  padding: 0 12px;
+  color: var(--text);
+  background: rgba(6, 14, 32, 0.9);
+  outline: none;
+}
+
+.login-form input:focus,
+.admin-form input:focus,
+.admin-form select:focus,
+.global-filters select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(133, 173, 255, 0.12);
+}
+
+.form-error {
+  min-height: 20px;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.84rem;
+}
+
+.demo-access-list {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(133, 173, 255, 0.14);
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.demo-access-list strong {
+  color: var(--text);
 }
 
 .metrics-grid,
@@ -1001,6 +1117,121 @@ h2 {
   margin-top: 4px;
 }
 
+.client-hero {
+  max-width: 1480px;
+  margin: 0 auto 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.client-hero > div,
+.client-panel,
+.client-project-card {
+  border-radius: 14px;
+  background: rgba(15, 25, 48, 0.78);
+  border: 1px solid rgba(133, 173, 255, 0.12);
+}
+
+.client-hero > div:first-child {
+  padding: 22px;
+}
+
+.client-hero h2,
+.client-hero p {
+  margin: 0;
+}
+
+.client-hero p {
+  max-width: 680px;
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.client-kpis {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.client-kpis article {
+  min-height: 92px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: rgba(25, 37, 64, 0.68);
+}
+
+.client-kpis span,
+.client-task-split,
+.client-project-card p {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.client-kpis strong {
+  font-size: 2rem;
+}
+
+.client-workspace {
+  display: grid;
+  gap: 18px;
+}
+
+.client-project-list,
+.client-detail-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.client-project-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.client-detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.client-project-card {
+  padding: 18px;
+}
+
+.client-project-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.client-project-head h3,
+.client-project-head p {
+  margin: 8px 0 0;
+}
+
+.client-project-head > strong {
+  font-size: 2.2rem;
+}
+
+.client-task-split {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.client-panel {
+  padding: 18px;
+}
+
+.client-panel h2 {
+  margin-bottom: 14px;
+}
+
 @media (max-width: 960px) {
   .shell {
     grid-template-columns: 1fr;
@@ -1035,11 +1266,14 @@ h2 {
   .global-filters,
   .project-list,
   .people-grid,
-  .admin-layout,
-  .progress-summary,
-  .progress-row-card,
-  .cm-grid,
-  .analytics-split {
+    .admin-layout,
+    .progress-summary,
+    .progress-row-card,
+    .cm-grid,
+    .analytics-split,
+    .client-hero,
+    .client-project-list,
+    .client-detail-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1062,7 +1296,12 @@ h2 {
 
   .task-row,
   .user-row,
-  .chart-row {
+  .chart-row,
+  .client-kpis {
     grid-template-columns: 1fr;
+  }
+
+  .client-project-head {
+    flex-direction: column;
   }
 }

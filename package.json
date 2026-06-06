@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed:jira": "node scripts/seed-jaura-jira.mjs",
+    "seed:jira:apply": "node scripts/seed-jaura-jira.mjs --apply",
+    "test:smoke": "node scripts/smoke-test.mjs"
   },
   "engines": {
     "node": ">=20"

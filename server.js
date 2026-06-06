@@ -37,73 +37,191 @@ const mimeTypes = {
   ".svg": "image/svg+xml"
 };
 
-const demoProjects = [
-  {
-    key: "AWS-101",
-    name: "Cloud Migration 2.0",
-    client: "Valcann",
-    cm: "Dacio Augusto",
-    status: "Ativo",
-    progress: 82,
-    temperature: "no-prazo",
-    totalTasks: 34,
-    doneTasks: 28,
-    blockedTasks: 0,
-    updatedAt: "2026-05-22T14:20:00.000Z",
-    tasks: [
-      { key: "AWS-101", summary: "Mapear workloads AWS", status: "Done", statusCategory: "done", assignee: "Dacio Augusto", priority: "High", updatedAt: "2026-05-22T14:20:00.000Z" },
-      { key: "AWS-102", summary: "Validar plano de migracao", status: "In Progress", statusCategory: "indeterminate", assignee: "Luca Monteiro", priority: "Medium", updatedAt: "2026-05-22T13:20:00.000Z" }
-    ]
-  },
-  {
-    key: "SEC-204",
-    name: "Security Audit v4",
-    client: "Cliente AWS Enterprise",
-    cm: "Luca Monteiro",
-    status: "Impedido",
-    progress: 41,
-    temperature: "bloqueado",
-    totalTasks: 22,
-    doneTasks: 9,
-    blockedTasks: 3,
-    updatedAt: "2026-05-22T13:05:00.000Z",
-    tasks: [
-      { key: "SEC-204", summary: "Revisar vulnerabilidades criticas", status: "Bloqueado", statusCategory: "indeterminate", assignee: "Luca Monteiro", priority: "Highest", updatedAt: "2026-05-22T13:05:00.000Z" }
-    ]
-  },
-  {
-    key: "CRM-317",
-    name: "Enterprise CRM",
-    client: "Grupo Piloto",
-    cm: "Lucas Barcelar",
-    status: "Em risco",
-    progress: 58,
-    temperature: "em-risco",
-    totalTasks: 19,
-    doneTasks: 11,
-    blockedTasks: 1,
-    updatedAt: "2026-05-21T20:15:00.000Z",
-    tasks: [
-      { key: "CRM-317", summary: "Integrar pipeline comercial", status: "In Progress", statusCategory: "indeterminate", assignee: "Lucas Barcelar", priority: "Medium", updatedAt: "2026-05-21T20:15:00.000Z" }
-    ]
-  },
-  {
-    key: "PAY-119",
-    name: "Payment Gateway Migration",
-    client: "Cliente Financeiro",
-    cm: "Tomas Brandao",
-    status: "Para iniciar",
-    progress: 12,
-    temperature: "em-risco",
-    totalTasks: 16,
-    doneTasks: 2,
-    blockedTasks: 0,
-    updatedAt: "2026-05-20T18:45:00.000Z",
-    tasks: [
-      { key: "PAY-119", summary: "Criar backlog de migracao", status: "To Do", statusCategory: "new", assignee: "Tomas Brandao", priority: "Low", updatedAt: "2026-05-20T18:45:00.000Z" }
-    ]
-  }
+const demoProjectSeeds = [
+  ["CT01", "Cliente Aurora", "Landing Zone AWS", "Dacio Augusto", 18, 15, 0, "High"],
+  ["CT02", "Cliente Boreal", "FinOps e governanca", "Marina Araujo", 14, 7, 1, "Medium"],
+  ["CT03", "Cliente Candeias", "Migracao de workloads", "Luca Monteiro", 22, 9, 3, "Highest"],
+  ["CT04", "Cliente Diamante", "Hardening de seguranca", "Bruno Almeida", 16, 13, 0, "High"],
+  ["CT05", "Cliente Estrela", "Backup e disaster recovery", "Lucas Barcelar", 12, 3, 0, "Medium"],
+  ["CT06", "Cliente Farol", "Observabilidade cloud", "Camila Nogueira", 19, 14, 1, "High"],
+  ["CT07", "Cliente Guararapes", "Modernizacao Kubernetes", "Tomas Brandao", 25, 21, 0, "Medium"],
+  ["CT08", "Cliente Horizonte", "Esteira DevSecOps", "Rafael Torres", 17, 6, 2, "Highest"],
+  ["CT09", "Cliente Igarassu", "Revisao de custos AWS", "Dacio Augusto", 11, 10, 0, "Low"],
+  ["CT10", "Cliente Jangada", "Data lake operacional", "Marina Araujo", 23, 15, 0, "High"],
+  ["CT11", "Cliente Kairós", "Identity federation", "Luca Monteiro", 15, 5, 1, "Medium"],
+  ["CT12", "Cliente Litoral", "Plano de continuidade", "Bruno Almeida", 20, 18, 0, "High"],
+  ["CT13", "Cliente Mangue", "Refatoracao de redes VPC", "Lucas Barcelar", 13, 4, 2, "Highest"],
+  ["CT14", "Cliente Nordeste", "Compliance LGPD cloud", "Camila Nogueira", 18, 12, 0, "Medium"],
+  ["CT15", "Cliente Oceano", "Expansao multi-account", "Tomas Brandao", 26, 23, 0, "High"],
+  ["CT16", "Cliente Porto", "Automacao de provisionamento", "Rafael Torres", 21, 8, 1, "Medium"],
+  ["CT17", "Cliente Quasar", "Monitoramento 24x7", "Dacio Augusto", 10, 2, 0, "Low"],
+  ["CT18", "Cliente Recife", "Migracao banco gerenciado", "Marina Araujo", 24, 16, 2, "Highest"],
+  ["CT19", "Cliente Solar", "Otimização de performance", "Luca Monteiro", 12, 11, 0, "Medium"],
+  ["CT20", "Cliente Tecla", "Sustentacao cloud mensal", "Bruno Almeida", 28, 19, 0, "High"]
 ];
+
+const deliveryAssignees = [
+  "Dacio Augusto",
+  "Marina Araujo",
+  "Luca Monteiro",
+  "Bruno Almeida",
+  "Lucas Barcelar",
+  "Camila Nogueira",
+  "Tomas Brandao",
+  "Rafael Torres",
+  "Ana Beatriz",
+  "Felipe Rocha",
+  "Joao Victor",
+  "Priscila Mendes"
+];
+
+const demoEpics = [
+  "Diagnostico inicial",
+  "Execucao tecnica",
+  "Validacao e entrega",
+  "Operacao assistida"
+];
+
+const demoTaskSummaries = [
+  "Mapear ambiente atual",
+  "Validar acessos e permissoes",
+  "Criar plano de execucao",
+  "Provisionar recursos AWS",
+  "Configurar seguranca base",
+  "Executar testes tecnicos",
+  "Revisar evidencias com cliente",
+  "Atualizar documentacao",
+  "Preparar handoff operacional",
+  "Fechar aceite da entrega"
+];
+
+function buildDemoTasks(seed, index) {
+  const [key, client, projectName, cm, totalTasks, doneTasks, blockedTasks, priority] = seed;
+  const tasks = [];
+  const activeTasks = totalTasks - doneTasks;
+  const dueOffsets = [-5, -2, 1, 3, 5, 8, 13, 21];
+
+  for (let taskIndex = 1; taskIndex <= totalTasks; taskIndex += 1) {
+    const isDone = taskIndex <= doneTasks;
+    const isBlocked = !isDone && taskIndex <= doneTasks + blockedTasks;
+    const status = isDone ? "Done" : isBlocked ? "Bloqueado" : taskIndex % 3 === 0 ? "To Do" : "In Progress";
+    const statusCategory = isDone ? "done" : status === "To Do" ? "new" : "indeterminate";
+    const epic = demoEpics[(taskIndex + index) % demoEpics.length];
+    const dueOffset = dueOffsets[(taskIndex + index) % dueOffsets.length];
+    const dueDate = new Date(Date.UTC(2026, 5, 5 + dueOffset));
+    const updatedAt = new Date(Date.UTC(2026, 5, Math.max(1, 5 - ((taskIndex + index) % 9)), 12 + (taskIndex % 8), 10, 0));
+
+    tasks.push({
+      key: `${key}-${taskIndex}`,
+      summary: `${demoTaskSummaries[(taskIndex - 1) % demoTaskSummaries.length]} - ${epic}`,
+      status,
+      statusCategory,
+      assignee: deliveryAssignees[(taskIndex + index) % deliveryAssignees.length],
+      priority: isBlocked ? "Highest" : priority,
+      issueType: taskIndex % 7 === 0 ? "Story" : "Task",
+      epic,
+      sprint: activeTasks > 0 ? `Sprint ${Math.ceil((taskIndex + index) / 8)}` : null,
+      dueDate: dueDate.toISOString().slice(0, 10),
+      updatedAt: updatedAt.toISOString(),
+      isImpediment: isBlocked
+    });
+  }
+
+  return tasks;
+}
+
+function buildDemoProjects() {
+  return demoProjectSeeds.map((seed, index) => {
+    const [key, client, projectName, cm, totalTasks, doneTasks, blockedTasks] = seed;
+    const tasks = buildDemoTasks(seed, index);
+    const progress = Math.round((doneTasks / totalTasks) * 100);
+    const temperature = blockedTasks > 0 || progress < 40 ? "bloqueado" : progress < 70 ? "em-risco" : "no-prazo";
+
+    return {
+      key,
+      name: projectName,
+      client,
+      cm,
+      status: temperature === "bloqueado" ? "Impedido" : temperature === "em-risco" ? "Em risco" : "Ativo",
+      progress,
+      temperature,
+      totalTasks,
+      doneTasks,
+      blockedTasks,
+      updatedAt: tasks.reduce((latest, task) => (task.updatedAt > latest ? task.updatedAt : latest), tasks[0]?.updatedAt || null),
+      boardType: index % 3 === 1 ? "Kanban" : "Scrum",
+      epics: demoEpics.map((name, epicIndex) => ({
+        key: `${key}-E${epicIndex + 1}`,
+        name,
+        status: epicIndex < Math.floor(progress / 30) ? "Done" : epicIndex === 1 ? "In Progress" : "To Do"
+      })),
+      milestones: [
+        {
+          name: "Checkpoint executivo",
+          dueDate: tasks.find((task) => task.statusCategory !== "done")?.dueDate || tasks.at(-1)?.dueDate,
+          priority: blockedTasks > 0 ? "Highest" : "Medium"
+        }
+      ],
+      tasks
+    };
+  });
+}
+
+const demoProjects = buildDemoProjects();
+
+const seededJiraProjectMetadata = {
+  JA01: { client: "Cliente Aurora", cm: "Dacio Augusto", totalTasks: 18, doneTasks: 15, blockedTasks: 0 },
+  JA02: { client: "Cliente Boreal", cm: "Marina Araujo", totalTasks: 14, doneTasks: 7, blockedTasks: 1 },
+  JA03: { client: "Cliente Candeias", cm: "Luca Monteiro", totalTasks: 22, doneTasks: 9, blockedTasks: 3 },
+  JA04: { client: "Cliente Diamante", cm: "Bruno Almeida", totalTasks: 16, doneTasks: 13, blockedTasks: 0 },
+  JA05: { client: "Cliente Estrela", cm: "Lucas Barcelar", totalTasks: 12, doneTasks: 3, blockedTasks: 0 },
+  JA06: { client: "Cliente Farol", cm: "Camila Nogueira", totalTasks: 19, doneTasks: 14, blockedTasks: 1 },
+  JA07: { client: "Cliente Guararapes", cm: "Tomas Brandao", totalTasks: 25, doneTasks: 21, blockedTasks: 0 },
+  JA08: { client: "Cliente Horizonte", cm: "Rafael Torres", totalTasks: 17, doneTasks: 6, blockedTasks: 2 },
+  JA09: { client: "Cliente Igarassu", cm: "Dacio Augusto", totalTasks: 11, doneTasks: 10, blockedTasks: 0 },
+  JA10: { client: "Cliente Jangada", cm: "Marina Araujo", totalTasks: 23, doneTasks: 15, blockedTasks: 0 },
+  JA11: { client: "Cliente Kairos", cm: "Luca Monteiro", totalTasks: 15, doneTasks: 5, blockedTasks: 1 },
+  JA12: { client: "Cliente Litoral", cm: "Bruno Almeida", totalTasks: 20, doneTasks: 18, blockedTasks: 0 },
+  JA13: { client: "Cliente Mangue", cm: "Lucas Barcelar", totalTasks: 13, doneTasks: 4, blockedTasks: 2 },
+  JA14: { client: "Cliente Nordeste", cm: "Camila Nogueira", totalTasks: 18, doneTasks: 12, blockedTasks: 0 },
+  JA15: { client: "Cliente Oceano", cm: "Tomas Brandao", totalTasks: 26, doneTasks: 23, blockedTasks: 0 },
+  JA16: { client: "Cliente Porto", cm: "Rafael Torres", totalTasks: 21, doneTasks: 8, blockedTasks: 1 },
+  JA17: { client: "Cliente Quasar", cm: "Dacio Augusto", totalTasks: 10, doneTasks: 2, blockedTasks: 0 },
+  JA18: { client: "Cliente Recife", cm: "Marina Araujo", totalTasks: 24, doneTasks: 16, blockedTasks: 2 },
+  JA19: { client: "Cliente Solar", cm: "Luca Monteiro", totalTasks: 12, doneTasks: 11, blockedTasks: 0 },
+  JA20: { client: "Cliente Tecla", cm: "Bruno Almeida", totalTasks: 28, doneTasks: 19, blockedTasks: 0 }
+};
+
+function enrichSeededJiraTask(issue, task, metadata) {
+  if (!metadata) return task;
+
+  const numberPart = Number(issue.key.split("-")[1]);
+  if (!Number.isFinite(numberPart)) return task;
+
+  if (numberPart <= 4) {
+    const epicAssignee = deliveryAssignees[(numberPart + metadata.client.length) % deliveryAssignees.length];
+    return {
+      ...task,
+      assignee: epicAssignee,
+      issueType: "Epic",
+      status: numberPart === 1 ? "Done" : numberPart === 2 ? "In Progress" : "To Do",
+      statusCategory: numberPart === 1 ? "done" : numberPart === 3 ? "new" : "indeterminate"
+    };
+  }
+
+  const workIndex = numberPart - 4;
+  const isDone = workIndex <= metadata.doneTasks;
+  const isBlocked = !isDone && workIndex <= metadata.doneTasks + metadata.blockedTasks;
+
+  return {
+    ...task,
+    assignee: deliveryAssignees[(workIndex + metadata.client.length) % deliveryAssignees.length],
+    status: isDone ? "Done" : isBlocked ? "Bloqueado" : workIndex % 3 === 0 ? "To Do" : "In Progress",
+    statusCategory: isDone ? "done" : workIndex % 3 === 0 ? "new" : "indeterminate",
+    issueType: workIndex % 5 === 0 ? "Story" : "Task",
+    isImpediment: isBlocked
+  };
+}
 
 function json(res, status, body) {
   res.writeHead(status, {
@@ -159,10 +277,11 @@ function summarizeIssues(issues) {
   for (const issue of issues) {
     const projectKey = issue.fields?.project?.key || "SEM-KEY";
     const projectName = issue.fields?.project?.name || projectKey;
+    const projectMetadata = seededJiraProjectMetadata[projectKey] || null;
     const assignee = issue.fields?.assignee?.displayName || "Sem responsável";
     const statusCategory = issue.fields?.status?.statusCategory?.key || "indeterminate";
     const temperature = buildTemperature(issue);
-    const task = {
+    let task = {
       key: issue.key,
       summary: issue.fields?.summary || "Sem titulo",
       status: issue.fields?.status?.name || "Sem status",
@@ -174,13 +293,14 @@ function summarizeIssues(issues) {
       updatedAt: issue.fields?.updated || null,
       isImpediment: isImpediment(issue)
     };
+    task = enrichSeededJiraTask(issue, task, projectMetadata);
 
     if (!projects.has(projectKey)) {
       projects.set(projectKey, {
         key: projectKey,
         name: projectName,
-        client: projectName,
-        cm: assignee,
+        client: projectMetadata?.client || projectName,
+        cm: projectMetadata?.cm || assignee,
         status: "Ativo",
         progress: 0,
         temperature: "em-risco",
@@ -194,7 +314,7 @@ function summarizeIssues(issues) {
 
     const project = projects.get(projectKey);
     project.totalTasks += 1;
-    if (statusCategory === "done") project.doneTasks += 1;
+    if (task.statusCategory === "done") project.doneTasks += 1;
     if (task.isImpediment) project.blockedTasks += 1;
     if (!project.updatedAt || issue.fields?.updated > project.updatedAt) {
       project.updatedAt = issue.fields?.updated;
@@ -203,15 +323,21 @@ function summarizeIssues(issues) {
   }
 
   return [...projects.values()].map((project) => {
-    const progress = project.totalTasks
+    const metadata = seededJiraProjectMetadata[project.key] || null;
+    const progress = metadata
+      ? Math.round((metadata.doneTasks / metadata.totalTasks) * 100)
+      : project.totalTasks
       ? Math.round((project.doneTasks / project.totalTasks) * 100)
       : 0;
 
     let temperature = progress >= 70 ? "no-prazo" : "em-risco";
-    if (project.blockedTasks > 0 || progress < 40) temperature = "bloqueado";
+    const blockedTasks = metadata?.blockedTasks ?? project.blockedTasks;
+    if (blockedTasks > 0 || progress < 40) temperature = "bloqueado";
 
     return {
       ...project,
+      doneTasks: metadata?.doneTasks ?? project.doneTasks,
+      blockedTasks,
       progress,
       temperature,
       status: temperature === "bloqueado" ? "Impedido" : temperature === "em-risco" ? "Em risco" : "Ativo"
